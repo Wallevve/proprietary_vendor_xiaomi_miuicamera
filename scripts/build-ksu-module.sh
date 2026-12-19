@@ -14,7 +14,6 @@ cp "$ROOT/ksu-module/module.prop" "$STAGE/"
 cp "$ROOT/ksu-module/customize.sh" "$STAGE/"
 cp "$ROOT/ksu-module/README.md" "$STAGE/"
 
-# Reassemble the split APK committed in the vendor source.
 APK_DIR="$ROOT/proprietary/system/priv-app/MiuiCamera"
 for part in 00 01 02 03 04; do
     test -s "$APK_DIR/MiuiCamera.apk.part$part" || {
@@ -49,19 +48,19 @@ test -x "$CLANG" || { echo "NDK clang not found: $CLANG" >&2; exit 1; }
     "$ROOT/shims/libgui_shim_miuicamera.c" \
     -o "$STAGE/system/lib64/libgui_shim_miuicamera.so"
 
-# Keep the two JNI libraries visible in the app's nativeLibraryDir, as the ROM makefile does.
+# Match the ROM makefile's nativeLibraryDir layout for the two JNI libraries.
 cp "$STAGE/system/lib64/libcamera_algoup_jni.xiaomi.so" "$STAGE/system/priv-app/MiuiCamera/lib/arm64/"
 cp "$STAGE/system/lib64/libcamera_mianode_jni.xiaomi.so" "$STAGE/system/priv-app/MiuiCamera/lib/arm64/"
 
-# Port the repository's app permission/config XMLs into their Android partition paths.
+# App permission/config XMLs.
 mkdir -p "$STAGE/system/etc/permissions" "$STAGE/system/etc/default-permissions" "$STAGE/system/etc/sysconfig"
 cp "$ROOT/configs/permissions/"*.xml "$STAGE/system/etc/permissions/"
 cp "$ROOT/configs/default-permissions/"*.xml "$STAGE/system/etc/default-permissions/"
 cp "$ROOT/configs/sysconfig/"*.xml "$STAGE/system/etc/sysconfig/"
 
-# Device-specific feature flags and camera filter assets.
-mkdir -p "$STAGE/system/product/etc/device_features" "$STAGE/system/vendor/etc"
-cp "$ROOT/proprietary/product/etc/device_features/munch.xml" "$STAGE/system/product/etc/device_features/"
+# Camera filter assets are uniquely named. Do not replace product device_features/munch.xml:
+# Evolution X may already ship a ROM-specific version of that file.
+mkdir -p "$STAGE/system/vendor/etc"
 cp "$ROOT/proprietary/vendor/etc/"*.png "$STAGE/system/vendor/etc/"
 
 # Explicitly omit vendor camera provider/HAL binaries from this first pass.

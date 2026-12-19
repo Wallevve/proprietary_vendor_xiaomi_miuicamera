@@ -9,8 +9,8 @@ Experimental app/userspace port assembled from this repository's MIUI Camera 6.7
 - ABI: arm64
 
 ## Important limitations
-- This module installs the MiuiCamera APK, app JNI libraries, Xiaomi post-processing userspace libraries, permission/config XML, and munch device-features XML.
-- It deliberately does **not** replace the ROM's camera provider service, Camera HAL implementation, Qualcomm camera interface libraries, or vendor init service. Those components are tightly coupled to the ROM's vendor image and replacing them systemlessly can break every camera client.
+- This module installs the MiuiCamera APK, app JNI libraries, Xiaomi post-processing userspace libraries, permission/config XML, and camera filter assets.
+- It deliberately does **not** replace the ROM's camera provider service, Camera HAL implementation, Qualcomm camera interface libraries, vendor init service, or the ROM's existing `product/etc/device_features/munch.xml`. These are ROM/device-specific and replacing them blindly can break camera operation or overwrite Evolution X configuration.
 - The ROM build files in this repository import MiuiCamera with the `platform` certificate. A KernelSU ZIP cannot reproduce that signing step because the ROM's private platform key is not present here. Privileged/signature permission behavior therefore must be verified on-device.
 - Android 17 compatibility is not established by packaging alone. The original blobs are extracted from munch MIUI V14.0.9.0.TLMCNXM; API/hidden-API and linker compatibility need device testing.
 - The app may require additional Xiaomi services or vendor-side components not provided by this app-only module. Missing services/features must be diagnosed from logcat before adding more blobs.
@@ -26,4 +26,4 @@ Experimental app/userspace port assembled from this repository's MIUI Camera 6.7
 Run `./scripts/build-ksu-module.sh` with Android NDK r27.2.12479018 available at `ANDROID_NDK_HOME` (or `ANDROID_NDK_ROOT`). The script concatenates the split APK, builds the tiny arm64 GUI shim, stages the systemless payload, and creates a flashable ZIP.
 
 ## Safety
-This is an app/userspace-only first pass. Do not add camera provider/HAL blobs to the module unless a device log proves the ROM's existing provider is missing a required component and a compatible replacement set is available.
+This is an app/userspace-only first pass. Do not add camera provider/HAL blobs or overwrite the ROM's device-features XML unless device logs and a matching ROM/vendor source establish that they are required.
