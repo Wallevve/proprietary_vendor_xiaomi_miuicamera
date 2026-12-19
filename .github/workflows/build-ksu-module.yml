@@ -3,6 +3,8 @@ name: Build MIUI Camera KSU Module
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "ksu/**"
     tags:
       - "miuicamera-ksu-v*"
 
