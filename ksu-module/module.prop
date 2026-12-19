@@ -1,0 +1,6 @@
+id=miuicamera67_munch
+name=MIUI Camera 6.7 - POCO F4 (munch)
+version=0.1.0-alpha1
+versionCode=100
+author=Elgani / Bayu
+description=Experimental MIUI Camera 6.7 app and userspace camera libraries for POCO F4 (munch) on AOSP Android 17.
