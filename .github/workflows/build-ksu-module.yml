@@ -4,9 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "ksu/**"
-    tags:
-      - "miuicamera-ksu-v*"
+      - "**"
 
 permissions:
   contents: write
@@ -31,19 +29,37 @@ jobs:
           chmod +x scripts/build-ksu-module.sh
           ./scripts/build-ksu-module.sh
 
+      - name: Set release channel
+        id: release_channel
+        shell: bash
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          SAFE_BRANCH="$(printf '%s' "$BRANCH" | tr '/ ' '--' | tr -cd '[:alnum:]._-')"
+          echo "tag_name=miuicamera-ksu-${SAFE_BRANCH}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          if [ "$BRANCH" = "main" ]; then
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "release_name=MIUI Camera 6.7 KSU - ${BRANCH} #${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "release_name=MIUI Camera 6.7 KSU - ${BRANCH} (Pre-release #${GITHUB_RUN_NUMBER})" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MIUI-Camera-6.7-munch-KSU-alpha1
+          name: MIUI-Camera-6.7-munch-KSU-${{ github.ref_name }}-${{ github.run_number }}
           path: |
             out/MIUI-Camera-6.7-munch-KSU-alpha1.zip
             out/MIUI-Camera-6.7-munch-KSU-alpha1.zip.sha256
           if-no-files-found: error
 
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.release_channel.outputs.tag_name }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.release_channel.outputs.release_name }}
+          prerelease: ${{ steps.release_channel.outputs.prerelease }}
           files: |
             out/MIUI-Camera-6.7-munch-KSU-alpha1.zip
             out/MIUI-Camera-6.7-munch-KSU-alpha1.zip.sha256
